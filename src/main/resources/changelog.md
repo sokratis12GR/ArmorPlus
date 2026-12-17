@@ -1,3 +1,12 @@
+# 26.1.2 - 23.1.1
+
+Crystal ores now blend into the world around them.
+
+## Worldgen
+- **Overlay ores:** Lava and Frost Crystal ores are now drawn as a crystal overlay on top of real stone, deepslate or obsidian, so they match resource packs that change those blocks.
+- **Deepslate ores:** the original Lava and Frost Crystal ores now use a deepslate background, and veins switch between the stone and deepslate versions where they cross the stone/deepslate boundary, like vanilla ores.
+- **Obsidian ores near lava:** Obsidian Lava and Frost Crystal ores now only generate within a couple of blocks of lava, such as underground lava lakes and deep lava pools.
+
 # 26.1.2 - 23.1.0
 
 Mobs can now use ArmorPlus armor and runes, Infused Lava's Auto-Smelt is a proper tool effect, long command output is split into pages, and the effect system is rebuilt so new kinds of effects are easy to add.

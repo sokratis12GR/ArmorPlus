@@ -50,11 +50,11 @@ public final class ModBlockModelProvider implements DataProvider {
     private void generateSimpleBlocks(List<CompletableFuture<?>> writes, CachedOutput cache) {
         simpleCube(writes, cache, "compressed_obsidian");
 
-        simpleCube(writes, cache, "ore_lava_crystal");
+        overlayOre(writes, cache, "ore_lava_crystal", "minecraft:block/deepslate", "ore_lava_crystal_overlay_deepslate");
 
-        simpleCube(writes, cache, "ore_lava_crystal_stone");
+        overlayOre(writes, cache, "ore_lava_crystal_stone", "minecraft:block/stone", "ore_lava_crystal_overlay_stone");
 
-        simpleCube(writes, cache, "ore_lava_crystal_obsidian");
+        overlayOre(writes, cache, "ore_lava_crystal_obsidian", "minecraft:block/obsidian", "ore_lava_crystal_overlay_obsidian");
 
         simpleCube(writes, cache, "block_lava_crystal");
 
@@ -66,11 +66,11 @@ public final class ModBlockModelProvider implements DataProvider {
 
         simpleCube(writes, cache, "lava_infused_obsidian");
 
-        simpleCube(writes, cache, "ore_frost_crystal");
+        overlayOre(writes, cache, "ore_frost_crystal", "minecraft:block/deepslate", "ore_frost_crystal_overlay_deepslate");
 
-        simpleCube(writes, cache, "ore_frost_crystal_stone");
+        overlayOre(writes, cache, "ore_frost_crystal_stone", "minecraft:block/stone", "ore_frost_crystal_overlay_stone");
 
-        simpleCube(writes, cache, "ore_frost_crystal_obsidian");
+        overlayOre(writes, cache, "ore_frost_crystal_obsidian", "minecraft:block/obsidian", "ore_frost_crystal_overlay_obsidian");
 
         simpleCube(writes, cache, "block_frost_crystal");
 
@@ -158,6 +158,59 @@ public final class ModBlockModelProvider implements DataProvider {
         saveModel(writes, cache, name, model);
 
         simpleBlockstate(writes, cache, name, MODID + ":block/" + name);
+    }
+
+    /**
+     * Two stacked full cubes: a vanilla base texture with the crystal overlay drawn on top (cutout),
+     * the same layering technique vanilla uses for the grass block side overlay.
+     * Each base has its own overlay because the bevel ring around the crystals uses that base's colors.
+     */
+    private void overlayOre(List<CompletableFuture<?>> writes, CachedOutput cache, String name, String baseTexture, String overlayTexture) {
+        JsonObject model = new JsonObject();
+
+        model.addProperty("parent", "minecraft:block/block");
+        model.addProperty("render_type", "minecraft:cutout");
+
+        JsonObject textures = new JsonObject();
+        textures.addProperty("particle", baseTexture);
+        textures.addProperty("base", baseTexture);
+        textures.addProperty("overlay", MODID + ":block/" + overlayTexture);
+        model.add("textures", textures);
+
+        JsonArray elements = new JsonArray();
+        elements.add(fullCubeElement("#base"));
+        elements.add(fullCubeElement("#overlay"));
+        model.add("elements", elements);
+
+        saveModel(writes, cache, name, model);
+
+        simpleBlockstate(writes, cache, name, MODID + ":block/" + name);
+    }
+
+    private JsonObject fullCubeElement(String texture) {
+        JsonObject element = new JsonObject();
+
+        JsonArray from = new JsonArray();
+        from.add(0);
+        from.add(0);
+        from.add(0);
+        JsonArray to = new JsonArray();
+        to.add(16);
+        to.add(16);
+        to.add(16);
+        element.add("from", from);
+        element.add("to", to);
+
+        JsonObject faces = new JsonObject();
+        for (String side : List.of("down", "up", "north", "south", "west", "east")) {
+            JsonObject face = new JsonObject();
+            face.addProperty("texture", texture);
+            face.addProperty("cullface", side);
+            faces.add(side, face);
+        }
+        element.add("faces", faces);
+
+        return element;
     }
 
     private void corner(List<CompletableFuture<?>> writes, CachedOutput cache, String name, String texture) {
